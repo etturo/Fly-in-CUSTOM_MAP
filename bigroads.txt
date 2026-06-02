@@ -1,0 +1,81 @@
+# =====================================================================
+# BENCHMARK MAP: THE BIGROADS
+# =====================================================================
+# Designed to test collision avoidance and intersection right-of-way.
+# Traffic from the North and West converge into a tight central grid
+# before escaping to the South and East.
+# =====================================================================
+
+nb_drones: 60
+
+# --- THE INGRESS ---
+start_hub: Start 10 50 [max_drones=60 color=blue]
+
+# --- THE WESTERN ARTERY ---
+hub: West_1 30 50 [max_drones=20 color=gray]
+hub: West_2 50 50 [max_drones=20 color=gray]
+
+# --- THE NORTHERN ARTERY (Detour) ---
+# Drones can route up here to avoid the initial West congestion
+hub: North_1 10 80 [max_drones=20 color=gray]
+hub: North_2 70 80 [max_drones=20 color=gray]
+
+# --- THE CENTRAL INTERSECTION (The Danger Zone) ---
+# 4 nodes making up a tight crossroad. 
+# Capacities are heavily restricted to force traffic jams.
+hub: Cross_NW 70 60 [zone=restricted max_drones=3 color=yellow]
+hub: Cross_NE 90 60 [zone=restricted max_drones=3 color=yellow]
+hub: Cross_SW 70 40 [zone=restricted max_drones=3 color=yellow]
+hub: Cross_SE 90 40 [zone=restricted max_drones=3 color=yellow]
+
+# --- THE EASTERN ARTERY (Exit) ---
+hub: East_1 110 50 [zone=priority max_drones=20 color=green]
+hub: East_2 130 50 [max_drones=20 color=gray]
+
+# --- THE SOUTHERN ARTERY (Exit) ---
+hub: South_1 90 20 [zone=priority max_drones=20 color=green]
+hub: South_2 130 20 [max_drones=20 color=gray]
+
+# --- THE EGRESS ---
+end_hub: Goal 150 50 [max_drones=60 color=gold]
+
+
+# =====================================================================
+# CONNECTIONS
+# =====================================================================
+
+# Start splitting into West and North highways
+connection: Start-West_1 [max_link_capacity=15]
+connection: Start-North_1 [max_link_capacity=15]
+
+# West Artery approaching intersection
+connection: West_1-West_2 [max_link_capacity=15]
+connection: West_2-Cross_NW [max_link_capacity=10]
+connection: West_2-Cross_SW [max_link_capacity=10]
+
+# North Artery approaching intersection
+connection: North_1-North_2 [max_link_capacity=15]
+connection: North_2-Cross_NW [max_link_capacity=10]
+connection: North_2-Cross_NE [max_link_capacity=10]
+
+# Inside the Intersection (The Cross-Over)
+# These links allow drones to swap from the North/West entrances 
+# to the East/South exits. Capacity is tiny!
+connection: Cross_NW-Cross_NE [max_link_capacity=4]
+connection: Cross_NW-Cross_SW [max_link_capacity=4]
+connection: Cross_SW-Cross_SE [max_link_capacity=4]
+connection: Cross_NE-Cross_SE [max_link_capacity=4]
+
+# Exiting the Intersection (Eastbound)
+connection: Cross_NE-East_1 [max_link_capacity=15]
+connection: Cross_SE-East_1 [max_link_capacity=15]
+
+# Exiting the Intersection (Southbound)
+connection: Cross_SW-South_1 [max_link_capacity=15]
+connection: Cross_SE-South_1 [max_link_capacity=15]
+
+# Final stretch to Goal
+connection: East_1-East_2 [max_link_capacity=20]
+connection: East_2-Goal [max_link_capacity=30]
+connection: South_1-South_2 [max_link_capacity=20]
+connection: South_2-Goal [max_link_capacity=30]
